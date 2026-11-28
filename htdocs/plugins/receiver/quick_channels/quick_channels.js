@@ -29,8 +29,11 @@ Plugins.quick_channels.init = function () {
     'background:#444;border:2px solid #666;border-radius:8px;cursor:pointer;padding:6px 10px}',
     '#quick-channels button.qc-active{background:#1a7f37;border-color:#5fe08a}',
     '#quick-channels button.qc-mode{flex:0 0 auto;min-width:90px;font-size:14px;background:#335}',
-    'body.quick-channels-simple #openwebrx-panel-receiver,',
     'body.quick-channels-simple #openwebrx-bookmarks-container,',
+    // In simple mode the receiver panel stays, but only the volume and squelch
+    // controls are shown (elements tagged qc-keep by keepVolumeSquelch below).
+    'body.quick-channels-simple #openwebrx-panel-receiver .qc-hide{display:none !important}',
+    'body.quick-channels-simple #openwebrx-panel-receiver .openwebrx-section.closed.qc-keep{max-height:none !important}',
     'body.quick-channels-simple #openwebrx-sdr-profiles-listbox{display:none !important}'
   ].join('');
   $('<style>').text(css).appendTo(document.head);
@@ -41,6 +44,20 @@ Plugins.quick_channels.init = function () {
     if (!LS.has('quick_channels_simple'))
       return P.simple_default !== false;
     return LS.loadBool(LS_KEY);
+  }
+
+  // Tag the volume and squelch controls and their ancestors inside the
+  // receiver panel with qc-keep, and every other sibling along the way with
+  // qc-hide. The controls stay in place so the core code keeps working.
+  function keepVolumeSquelch() {
+    var $root = $('#openwebrx-panel-receiver');
+    var keep = $root.find('.openwebrx-mute-button, #openwebrx-panel-volume, ' +
+      '.openwebrx-squelch-auto, .openwebrx-squelch-slider');
+    var $keep = keep.add(keep.parentsUntil($root));
+    $keep.addClass('qc-keep');
+    $keep.each(function () {
+      $(this).siblings().not('.qc-keep').addClass('qc-hide');
+    });
   }
 
   function applyMode() {
@@ -95,6 +112,7 @@ Plugins.quick_channels.init = function () {
   });
   $(document).on('server:config:after event:profile_changed', highlight);
 
+  keepVolumeSquelch();
   applyMode();
   render();
 

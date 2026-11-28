@@ -23,6 +23,7 @@ Meant for a single listener, so the short interruption while the SDR retunes is 
    ```
 
    `profiles` is optional. It limits and orders the buttons by name substring.
-   `simple_default` sets whether the simple UI (hides the receiver panel,
-   bookmarks and profile list) is on until the user toggles it with the
+   `simple_default` sets whether the simple UI (keeps only the mute button,
+   volume slider, squelch button and squelch slider of the receiver panel, and
+   hides the rest of the panel, the bookmarks and the profile list) is on until the user toggles it with the
    `Full UI` / `Simple UI` button.
