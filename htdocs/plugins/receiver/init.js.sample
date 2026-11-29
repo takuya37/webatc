@@ -15,6 +15,13 @@ Plugins.load(rp_url + '/utils/utils.js').then(async function () {
 	// to load local plugins use a plugin folder name directly
 	//Plugins.load('example');
 
+	// quick_channels: big buttons, one per SDR profile (one profile per frequency).
+	// Create the profiles in Settings > SDR devices, each with start_freq and
+	// start_mod, e.g. start_freq 118100000 and start_mod 'am' for airband.
+	// Optional: show only profiles whose name contains these strings, in this order.
+	//Plugins.quick_channels_config = { profiles: ['Tower', 'Ground'], simple_default: true };
+	//Plugins.load('quick_channels');
+
 	// otherwise, you can load the remote plugins like this:
 
 	// Load the notification plugin, used by some plugins. await to ensure it is loaded before the rest.
