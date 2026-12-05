@@ -34,11 +34,25 @@ Plugins.quick_channels.init = function () {
     // controls are shown (elements tagged qc-keep by keepVolumeSquelch below).
     'body.quick-channels-simple #openwebrx-panel-receiver .qc-hide{display:none !important}',
     'body.quick-channels-simple #openwebrx-panel-receiver .openwebrx-section.closed.qc-keep{max-height:none !important}',
-    'body.quick-channels-simple #openwebrx-sdr-profiles-listbox{display:none !important}'
+    'body.quick-channels-simple #openwebrx-sdr-profiles-listbox{display:none !important}',
+    // Keep the panels above the bar. --qc-bar-h is set
+    // from the measured bar height (see updateBarHeight).
+    '#openwebrx-panels-container-left,#openwebrx-panels-container-right{bottom:var(--qc-bar-h,0px) !important}',
+    // Phones: one row, scroll sideways when the buttons do not fit.
+    '@media (max-width:600px),(max-height:500px){',
+    '#quick-channels{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;',
+    'touch-action:pan-x;overscroll-behavior-x:contain}',
+    '#quick-channels button{flex:0 0 auto;min-width:110px;min-height:54px;font-size:18px;white-space:nowrap}',
+    '#quick-channels button.qc-mode{min-width:80px}}'
   ].join('');
   $('<style>').text(css).appendTo(document.head);
 
   var $panel = $('<div id="quick-channels"></div>').appendTo('#webrx-page-container');
+
+  function updateBarHeight() {
+    var h = $panel.outerHeight() || 0;
+    document.documentElement.style.setProperty('--qc-bar-h', h + 'px');
+  }
 
   function isSimple() {
     if (!LS.has('quick_channels_simple'))
@@ -104,6 +118,7 @@ Plugins.quick_channels.init = function () {
     });
     $panel.append($m);
     highlight();
+    updateBarHeight();
   }
 
   $(document).on('server:profiles:after', function (e, data) {
@@ -111,6 +126,10 @@ Plugins.quick_channels.init = function () {
     render();
   });
   $(document).on('server:config:after event:profile_changed', highlight);
+
+  $(window).on('resize orientationchange', updateBarHeight);
+  if (window.ResizeObserver)
+    new ResizeObserver(updateBarHeight).observe($panel[0]);
 
   keepVolumeSquelch();
   applyMode();

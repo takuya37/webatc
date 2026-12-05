@@ -27,3 +27,9 @@ Meant for a single listener, so the short interruption while the SDR retunes is 
    volume slider, squelch button and squelch slider of the receiver panel, and
    hides the rest of the panel, the bookmarks and the profile list) is on until the user toggles it with the
    `Full UI` / `Simple UI` button.
+
+The button bar is fixed at the bottom of the screen. Its height is measured
+(on load, resize, rotation and when profiles arrive) and the receiver panel,
+and the message log are lifted by that height, so nothing is
+hidden under the bar. On narrow screens (600px wide or less, or 500px tall or less) the buttons stay in one
+row and the bar scrolls sideways when they do not fit.
